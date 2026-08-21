@@ -1,0 +1,57 @@
+(use-modules (gnu home)
+             (gnu packages)
+             (gnu services)
+             (gnu home services)
+             (fish)
+             (river)
+             (foot)
+             (librewolf)
+             (emacs)
+             (helix))
+
+(home-environment
+ (packages
+  (specifications->packages
+   '("wget"
+     "unzip"
+     "foot"
+     "helix"
+     "librewolf"
+     "fastfetch"
+     "git"
+     "river"
+     "wlr-randr"
+     "wmenu"
+     "pipewire"
+     "wireplumber"
+     "dbus"
+     "wbg"
+     "gimp"
+     "ncurses"
+     "grim"
+     "slurp"
+     "file"
+     "xdg-desktop-portal"
+     "xdg-desktop-portal-wlr"
+     "xdg-user-dirs"
+     "guile"
+     "font-iosevka-slab"
+     "emacs-pgtk"
+     "emacs-meow"
+     "emacs-rainbow-delimiters"
+     "emacs-paredit"
+     "emacs-geiser"
+     "emacs-geiser-guile"
+     "emacs-vertico"
+     "emacs-corfu"
+     "emacs-consult"
+     "emacs-dashboard")))
+
+ (services
+  (append
+   (list librewolf-home-service
+         foot-home-service
+         fish-home-service
+         helix-home-service)
+   emacs-home-services
+   river-home-services)))
