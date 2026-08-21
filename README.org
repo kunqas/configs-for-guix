@@ -1,0 +1,71 @@
+#+TITLE: Declarative Setup for GNU Guix System
+
+[[file:.git/img/s1.png]] [[file:.git/img/s2.png]]
+
+* Overview
+
+- *OS*: GNU Guix System
+- *Compositor*: River
+- *Shell*: Fish
+- *Terminal*: Foot
+- *Launcher/Info-Viewer*: wmenu
+- *Editors*: Emacs, Helix
+- *Browser*: LibreWolf
+
+* Directory Structure
+
+#+BEGIN_EXAMPLE
+.
+├── channels.scm
+├── system-configuration.scm
+├── home-configuration.scm
+└── modules/
+    ├── colors.scm
+    ├── emacs.scm
+    ├── fish.scm
+    ├── foot.scm
+    ├── helix.scm
+    ├── librewolf.scm
+    └── river.scm
+#+END_EXAMPLE
+
+* Installation
+
+** 1. Disk Partitioning & Formatting
+
+#+BEGIN_SRC sh
+mkfs.vfat -F32 -n "EFI" /dev/sdX1
+mkswap -L "guix-swap" /dev/sdX2
+mkfs.ext4 -L "guix-root" /dev/sdX3
+
+swapon -L guix-swap
+mount -L guix-root /mnt
+mkdir -p /mnt/boot/efi
+mount -L EFI /mnt/boot/efi
+#+END_SRC
+
+** 2. System Deployment
+
+#+BEGIN_SRC sh
+mkdir -p /mnt/etc
+git clone https://codeberg.org/kunqa/guix-dotf.git /mnt/etc/guix
+
+guix pull -C /mnt/etc/guix/channels.scm
+guix system init /mnt/etc/guix/system-configuration.scm /mnt
+
+reboot
+#+END_SRC
+
+** 3. Post-Install (Guix Home)
+
+#+BEGIN_SRC sh
+mkdir -p ~/.config
+git clone https://codeberg.org/kunqa/guix-dotf.git ~/.config/guix
+
+guix home reconfigure ~/.config/guix/home-configuration.scm
+#+END_SRC
+
+* License
+
+Distributed under the terms of the [[https://www.gnu.org/licenses/gpl-3.0.html][GNU General Public License v3.0]].
+See =LICENSE= for full text.
