@@ -1,6 +1,6 @@
 #+TITLE: Declarative Setup for GNU Guix System
 
-[[file:.git/img/s1.png]] [[file:.git/img/s2.png]]
+#+HTML: <p align="center"><img src="assets/img/s1.png" width="48%"> <img src="assets/img/s2.png" width="48%"></p>
 
 * Overview
 
