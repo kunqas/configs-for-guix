@@ -101,7 +101,7 @@ browser[type=\"content-primary\"],
     --toolbarbutton-active-background:         var(--uc-hover-colour)    !important;
     --toolbarbutton-border-radius:             var(--uc-border-radius)   !important;
     --lwt-toolbar-field-focus:                 var(--uc-theme-colour)    !important;
-    --toolbar-field-focus-background-color:     var(--secondary-colour)   !important;
+    --toolbar-field-focus-background-color:    var(--secondary-colour)   !important;
     --toolbar-field-color:                     var(--uc-inverted-colour) !important;
     --toolbar-field-focus-color:               var(--uc-inverted-colour) !important;
     --tabs-border-color:                       var(--uc-theme-colour)    !important;
@@ -201,4 +201,13 @@ Version=2
                     (".librewolf/default/chrome/userChrome.css"
                      ,(plain-file "userChrome.css" user-chrome-css))
                     (".librewolf/default/chrome/userContent.css"
-                     ,(plain-file "userContent.css" user-content-css)))))
+                     ,(plain-file "userContent.css" user-content-css))
+
+                    (".librewolf-sandbox/profiles.ini"
+                     ,(plain-file "profiles-sandbox.ini" librewolf-profiles-ini))
+                    (".librewolf-sandbox/default/user.js"
+                     ,(plain-file "user-sandbox.js" user-js-content))
+                    (".librewolf-sandbox/default/chrome/userChrome.css"
+                     ,(plain-file "userChrome-sandbox.css" user-chrome-css))
+                    (".librewolf-sandbox/default/chrome/userContent.css"
+                     ,(plain-file "userContent-sandbox.css" user-content-css)))))

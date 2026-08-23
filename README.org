@@ -11,6 +11,7 @@
 - *Launcher/Info-Viewer*: wmenu
 - *Editors*: Emacs, Helix
 - *Browser*: LibreWolf
+- *Security*: Bubblewrap (GUI Application Sandboxing)
 
 * Directory Structure
 
@@ -26,7 +27,8 @@
     ├── foot.scm
     ├── helix.scm
     ├── librewolf.scm
-    └── river.scm
+    ├── river.scm
+    └── sandbox.scm
 #+END_EXAMPLE
 
 * Installation
@@ -62,7 +64,7 @@ reboot
 mkdir -p ~/.config
 git clone https://codeberg.org/kunqa/guix-dotf.git ~/.config/guix
 
-guix home reconfigure ~/.config/guix/home-configuration.scm
+guix home reconfigure -L ~/.config/guix/modules ~/.config/guix/home-configuration.scm
 #+END_SRC
 
 * License

@@ -7,7 +7,8 @@
              (foot)
              (librewolf)
              (emacs)
-             (helix))
+             (helix)
+             (sandbox)) 
 
 (home-environment
  (packages
@@ -31,10 +32,12 @@
      "grim"
      "slurp"
      "file"
+     "bubblewrap"
      "xdg-desktop-portal"
      "xdg-desktop-portal-wlr"
      "xdg-user-dirs"
      "guile"
+     "telegram-desktop"
      "font-iosevka-slab"
      "emacs-pgtk"
      "emacs-meow"
@@ -52,6 +55,7 @@
    (list librewolf-home-service
          foot-home-service
          fish-home-service
-         helix-home-service)
+         helix-home-service
+         sandbox-home-service) 
    emacs-home-services
    river-home-services)))

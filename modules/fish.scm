@@ -1,4 +1,4 @@
-(define-module (fish) 
+(define-module (fish)
   #:use-module (gnu home services)
   #:use-module (gnu home services shells)
   #:use-module (guix gexp)
@@ -23,42 +23,21 @@
     ("gsrn" . ,(make-guix-cmd 'system 'nonguix))
     ("gsrd" . ,(make-guix-cmd 'system 'local))))
 
-(define (fish-expr->string expr)
-  (cond
-   ((string? expr) expr)
-   ((symbol? expr) (symbol->string expr))
-   ((list? expr)
-    (case (car expr)
-      ((func)
-       (format #f "function ~a\n  ~a\nend"
-               (cadr expr)
-               (string-join (map fish-expr->string (cddr expr)) "\n  ")))
-      ((if-stmt)
-       (format #f "if ~a\n  ~a\nend"
-               (cadr expr)
-               (string-join (map fish-expr->string (cddr expr)) "\n  ")))
-      ((call)
-       (string-join (map fish-expr->string (cdr expr)) " "))
-      (else
-       (format #f "(~a)" (string-join (map fish-expr->string expr) " ")))))
-   (else (format #f "~a" expr))))
+(define fish-extra-config
+"status is-interactive; and set -g fish_greeting \"\"
 
-(define fish-config-ast
-  '((call status is-interactive ";" and set -g fish_greeting "")
-    (func fish_prompt
-          (call echo -n (prompt_pwd) "\"> \""))
-    (if-stmt "status is-login"
-             (if-stmt "test (tty) = \"/dev/tty1\""
-                      (call exec "~/.local/bin/start-river.sh")))))
+function fish_prompt
+    echo -n (prompt_pwd) \"> \"
+end
 
-(define (generate-fish-extra)
-  (string-join (map fish-expr->string fish-config-ast) "\n\n"))
+if status is-login
+    if test (tty) = \"/dev/tty1\"
+        exec ~/.local/bin/start-river.sh
+    end
+end")
 
 (define fish-home-service
   (service home-fish-service-type
            (home-fish-configuration
             (aliases fish-aliases)
-            (config
-             (list
-              (plain-file "fish-extra.fish"
-                          (generate-fish-extra)))))))
+            (config (list (plain-file "fish-extra.fish" fish-extra-config))))))

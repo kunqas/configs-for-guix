@@ -36,9 +36,9 @@
     (electric-pair-mode 1)
     (setq electric-pair-delete-adjacent-pairs t)
 
-    (setq backup-directory-alist '(("." . "~/.config/emacs/backups")))
-    (setq auto-save-file-name-transforms '((".*" "~/.config/emacs/auto-saves/" t)))
-    (setq lock-file-name-transforms '((".*" "~/.config/emacs/locks/" t)))))
+    (setq make-backup-files nil)
+    (setq auto-save-default nil)
+    (setq create-lockfiles nil)))
 
 (define emacs-functions-config
   '((defun my-wrap-with (open close)
