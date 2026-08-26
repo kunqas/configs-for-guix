@@ -82,6 +82,10 @@
       (interactive)
       (clipboard-yank))
 
+    (defun my-cargo-run ()
+      (interactive)
+      (compile "cargo run"))
+
     (global-set-key (kbd "C-S-c") 'my-copy-clipboard)
     (global-set-key (kbd "C-S-v") 'my-paste-clipboard)
 
@@ -111,18 +115,24 @@
       (set-face-attribute 'line-number-current-line nil :foreground ,(hex 'fg) :background ,(hex 'bg))
 
       (set-face-attribute 'font-lock-comment-face nil :foreground ,(hex 'bright-black) :slant 'italic)
-      (set-face-attribute 'font-lock-keyword-face nil :foreground ,(hex 'fg) :weight 'bold)
-      (set-face-attribute 'font-lock-string-face nil :foreground ,(hex 'bright-black))
-      (set-face-attribute 'font-lock-variable-name-face nil :foreground ,(hex 'fg))
-      (set-face-attribute 'font-lock-function-name-face nil :foreground ,(hex 'fg))
-      (set-face-attribute 'font-lock-type-face nil :foreground ,(hex 'fg))
-      (set-face-attribute 'font-lock-constant-face nil :foreground ,(hex 'bright-black)))
+      (set-face-attribute 'font-lock-keyword-face nil :foreground ,(hex 'red) :weight 'bold)
+      (set-face-attribute 'font-lock-string-face nil :foreground ,(hex 'green))
+      (set-face-attribute 'font-lock-variable-name-face nil :foreground ,(hex 'yellow))
+      (set-face-attribute 'font-lock-function-name-face nil :foreground ,(hex 'blue))
+      (set-face-attribute 'font-lock-type-face nil :foreground ,(hex 'cyan))
+      (set-face-attribute 'font-lock-constant-face nil :foreground ,(hex 'magenta)))
 
     (add-hook 'emacs-startup-hook 'apply-colors)
     (add-hook 'window-setup-hook 'apply-colors)))
 
 (define emacs-packages-config
   '((recentf-mode 1)
+
+    (setq display-buffer-alist
+          '(("*compilation*"
+             (display-buffer-reuse-window display-buffer-at-bottom)
+             (window-height . 10)
+             (preserve-size . (nil . t)))))
 
     (require 'dashboard)
     (setq dashboard-startup-banner 'official)
@@ -166,10 +176,10 @@
         (select-window other-window)))
 
     (global-set-key (kbd "C-h") 'windmove-left)
+    (global-set-key (kbd "C-c r") 'swap-windows)
     (global-set-key (kbd "C-j") 'windmove-down)
     (global-set-key (kbd "C-k") 'windmove-up)
     (global-set-key (kbd "C-l") 'windmove-right)
-    (global-set-key (kbd "C-c r") 'swap-windows)
 
     (require 'meow)
     (setq meow-cursor-type-insert 'box)
@@ -193,6 +203,7 @@
        '("w" . save-buffer)
        '("q" . kill-current-buffer)
        '("t" . open-terminal-side)
+       '("r" . my-cargo-run)
        '("0" . delete-window)
        '("1" . delete-other-windows)
        '("m" . swap-windows))
@@ -258,6 +269,12 @@
     (meow-global-mode 1)
 
     (add-hook 'scheme-mode-hook 'rainbow-delimiters-mode)
+
+    (global-font-lock-mode 1)
+    (setq font-lock-maximum-decoration t)
+
+    (require 'rust-mode)
+    (add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-mode))
 
     (with-eval-after-load 'geiser-guile
       (setq geiser-active-implementations '(guile)))
