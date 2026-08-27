@@ -93,8 +93,7 @@
     "#!/usr/bin/env sh"
     "mod=\"Mod4\""
     
-    "# Environment setup"
-    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river 2>/dev/null"
+    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME 2>/dev/null"
     
     "# Displays & Wallpapers"
     "wlr-randr --output DP-1 --mode 1920x1080@164.998001Hz --pos 0,0 --output HDMI-A-1 --mode 1920x1080@99.650002Hz --pos 1920,0 &"
@@ -105,8 +104,11 @@
     "wireplumber &"
     "pipewire-pulse &"
     "$HOME/hysteria.sh &"
-    "$HOME/.guix-home/profile/libexec/xdg-desktop-portal-wlr &"
-    "$HOME/.guix-home/profile/libexec/xdg-desktop-portal &"
+
+    "killall -q xdg-desktop-portal xdg-desktop-portal-wlr"
+    "xdg-desktop-portal-wlr &"
+    "sleep 1"
+    "xdg-desktop-portal &"
 
     "# Settings"
     "riverctl focus-follows-cursor normal"
@@ -146,11 +148,15 @@ if [ ! -d \"$XDG_RUNTIME_DIR\" ]; then
     mkdir -p \"$XDG_RUNTIME_DIR\"
     chmod 700 \"$XDG_RUNTIME_DIR\"
 fi
+
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=river
-export WLR_RENDERER=pixman
+export GBM_BACKEND=nvidia-drm
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
 export WLR_NO_HARDWARE_CURSORS=1
-export LIBGL_ALWAYS_SOFTWARE=1
+export WLR_RENDERER=vulkan
+export NVD_BACKEND=direct
+
 exec dbus-run-session river\n"))
 
 (define sysinfo-script
@@ -197,9 +203,11 @@ wmenu-run -f 'Iosevka Slab 12' -N ~a -n ~a -S ~a -s ~a -m ~a\n"
                     ("XDG_CURRENT_DESKTOP" . "river")
                     ("GTK_CSD" . "0")
                     ("QT_WAYLAND_DISABLE_WINDOWDECORATION" . "1")
-                    ("WLR_RENDERER" . "pixman")
+                    ("GBM_BACKEND" . "nvidia-drm")
+                    ("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
                     ("WLR_NO_HARDWARE_CURSORS" . "1")
-                    ("LIBGL_ALWAYS_SOFTWARE" . "1"))))
+                    ("WLR_RENDERER" . "vulkan")
+                    ("NVD_BACKEND" . "direct"))))
 
 (define-public river-home-services
   (list river-files-service wayland-env-service))

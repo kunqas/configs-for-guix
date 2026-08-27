@@ -51,7 +51,8 @@
      "emacs-vertico"
      "emacs-corfu"
      "emacs-consult"
-     "emacs-dashboard")))
+     "emacs-dashboard"
+     "flatpak")))
 
  (services
   (append
