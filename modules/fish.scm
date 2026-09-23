@@ -16,7 +16,8 @@
     (format #f "~a ~a" base subs)))
 
 (define fish-aliases
-  `(("ghr"  . ,(make-guix-cmd 'home 'default))
+  `(("ls" . "eza --long --icons --git")
+    ("ghr"  . ,(make-guix-cmd 'home 'default))
     ("ghrn" . ,(make-guix-cmd 'home 'nonguix))
     ("ghrd" . ,(make-guix-cmd 'home 'local))
     ("gsr"  . ,(make-guix-cmd 'system 'default))

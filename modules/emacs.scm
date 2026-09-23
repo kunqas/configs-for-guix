@@ -188,7 +188,7 @@
     (defun my-meow-delete ()
       (interactive)
       (if (use-region-p)
-          (kill-region (region-beginning) (region-end))
+          (delete-region (region-beginning) (region-end))
         (meow-delete)))
 
     (defun meow-setup ()
@@ -206,7 +206,8 @@
        '("r" . my-cargo-run)
        '("0" . delete-window)
        '("1" . delete-other-windows)
-       '("m" . swap-windows))
+       '("m" . swap-windows)
+       '("y" . my-copy-clipboard))
       (meow-normal-define-key
        '("0" . meow-expand-0)
        '("9" . meow-expand-9)

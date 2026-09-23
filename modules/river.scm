@@ -54,6 +54,7 @@
      (Return . "spawn foot")
      (W . "spawn librewolf-sandbox")
      (T . "spawn telegram-sandbox")
+     (S . "spawn grt")
      (E . "spawn emacs")
      (D . "spawn $HOME/.local/bin/sort-and-wmenu")
      (Q . "close")

@@ -52,7 +52,13 @@
      "emacs-corfu"
      "emacs-consult"
      "emacs-dashboard"
-     "flatpak")))
+     "flatpak"
+     "lsix"
+     "eza"
+     "zzz"
+     "pulsemixer"
+     "translate-shell"
+     "torbrowser")))
 
  (services
   (append
