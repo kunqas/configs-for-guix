@@ -5,7 +5,7 @@
 * Overview
 
 - *OS*: GNU Guix System
-- *Hosts*: Desktop (`guix-system`), ThinkPad X230 (`thinkpad-x230`)
+- *Hosts*: Desktop - guix-system, ThinkPad X230 - thinkpad-x230
 - *Compositor*: River
 - *Shell*: Fish
 - *Terminal*: Foot

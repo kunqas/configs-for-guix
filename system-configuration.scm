@@ -1,10 +1,9 @@
-(use-modules (system desktop)
-             (system x230))
-
 (cond
  ((string=? (gethostname) "guix-system")
-  desktop-os)
+  (let ((m (resolve-interface '(system desktop))))
+    (module-ref m 'desktop-os)))
  ((string=? (gethostname) "thinkpad-x230")
-  x230-os)
+  (let ((m (resolve-interface '(system x230))))
+    (module-ref m 'x230-os)))
  (else
   (error (format #f "Unknown hostname: ~a" (gethostname)))))
