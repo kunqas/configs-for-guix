@@ -1,8 +1,8 @@
-(define-module (librewolf)
+(define-module (home librewolf)
   #:use-module (gnu home services)
   #:use-module (guix gexp)
   #:use-module (ice-9 format)
-  #:use-module (colors)
+  #:use-module (home colors)
   #:export (librewolf-home-service))
 
 (define user-js-content

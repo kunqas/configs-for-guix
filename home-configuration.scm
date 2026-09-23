@@ -2,63 +2,69 @@
              (gnu packages)
              (gnu services)
              (gnu home services)
-             (fish)
-             (river)
-             (foot)
-             (librewolf)
-             (emacs)
-             (helix)
-             (sandbox)) 
+             (home fish)
+             (home river)
+             (home foot)
+             (home librewolf)
+             (home emacs)
+             (home helix)
+             (home sandbox))
+
+(define %is-x230?
+  (string=? (gethostname) "thinkpad-x230"))
 
 (home-environment
  (packages
   (specifications->packages
-   '("wget"
-     "unzip"
-     "foot"
-     "helix"
-     "librewolf"
-     "fastfetch"
-     "git"
-     "river"
-     "wlr-randr"
-     "wmenu"
-     "pipewire"
-     "wireplumber"
-     "dbus"
-     "wbg"
-     "gimp"
-     "ncurses"
-     "grim"
-     "slurp"
-     "file"
-     "bubblewrap"
-     "xdg-desktop-portal"
-     "xdg-desktop-portal-wlr"
-     "xdg-user-dirs"
-     "guile"
-     "guile-ncurses"
-     "telegram-desktop"
-     "font-iosevka-slab"
-     "rust"
-     "emacs-rust-mode"
-     "emacs-pgtk"
-     "emacs-meow"
-     "emacs-rainbow-delimiters"
-     "emacs-paredit"
-     "emacs-geiser"
-     "emacs-geiser-guile"
-     "emacs-vertico"
-     "emacs-corfu"
-     "emacs-consult"
-     "emacs-dashboard"
-     "flatpak"
-     "lsix"
-     "eza"
-     "zzz"
-     "pulsemixer"
-     "translate-shell"
-     "torbrowser")))
+   (append
+    '("wget"
+      "unzip"
+      "foot"
+      "helix"
+      "librewolf"
+      "fastfetch"
+      "git"
+      "river"
+      "wlr-randr"
+      "wmenu"
+      "pipewire"
+      "wireplumber"
+      "dbus"
+      "wbg"
+      "gimp"
+      "ncurses"
+      "grim"
+      "slurp"
+      "file"
+      "bubblewrap"
+      "xdg-desktop-portal"
+      "xdg-desktop-portal-wlr"
+      "xdg-user-dirs"
+      "guile"
+      "guile-ncurses"
+      "telegram-desktop"
+      "font-iosevka-slab"
+      "rust"
+      "emacs-rust-mode"
+      "emacs-pgtk"
+      "emacs-meow"
+      "emacs-rainbow-delimiters"
+      "emacs-paredit"
+      "emacs-geiser"
+      "emacs-geiser-guile"
+      "emacs-vertico"
+      "emacs-corfu"
+      "emacs-consult"
+      "emacs-dashboard"
+      "flatpak"
+      "lsix"
+      "eza"
+      "pulsemixer"
+      "translate-shell"
+      "torbrowser")
+    (if %is-x230?
+        '("brightnessctl")
+        '()))))
 
  (services
   (append

@@ -1,11 +1,14 @@
-(define-module (river)
+(define-module (home river)
   #:use-module (gnu home services)
   #:use-module (gnu services)
   #:use-module (guix gexp)
   #:use-module (ice-9 format)
   #:use-module (srfi srfi-1)
-  #:use-module (colors)
+  #:use-module (home colors)
   #:export (river-home-services))
+
+(define %is-x230?
+  (string=? (gethostname) "thinkpad-x230"))
 
 (define (hex-raw key)
   (let ((val (c key)))
@@ -94,11 +97,14 @@
     "#!/usr/bin/env sh"
     "mod=\"Mod4\""
     
-    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME 2>/dev/null"
+    (if %is-x230?
+        "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river 2>/dev/null"
+        "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME 2>/dev/null")
     
     "# Displays & Wallpapers"
-    "wlr-randr --output DP-1 --mode 1920x1080@164.998001Hz --pos 0,0 --output HDMI-A-1 --mode 1920x1080@99.650002Hz --pos 1920,0 &"
-    "wbg $HOME/wallpaper/activ/*.* &"
+    (if %is-x230?
+        "wbg $HOME/wallpaper/activ/*.* &"
+        "wlr-randr --output DP-1 --mode 1920x1080@164.998001Hz --pos 0,0 --output HDMI-A-1 --mode 1920x1080@99.650002Hz --pos 1920,0 &\nwbg $HOME/wallpaper/activ/*.* &")
 
     "# Autostart background processes"
     "pipewire &"
@@ -127,7 +133,7 @@
 
     "# Layouts"
     "riverctl keyboard-layout -options \"grp:win_space_toggle\" us,ru"
-    "riverctl focus-output DP-1"
+    (if %is-x230? "" "riverctl focus-output DP-1")
     "riverctl default-layout rivertile"
     "rivertile -main-ratio 0.5 -view-padding 6 -outer-padding 6 &")
    "\n\n"))
@@ -140,7 +146,23 @@
 
 (define start-river-script
   (make-executable-script "start-river.sh"
-"#!/usr/bin/env sh
+    (if %is-x230?
+        "#!/usr/bin/env sh
+unset DISPLAY
+USER_ID=$(id -u)
+export XDG_RUNTIME_DIR=\"/run/user/$USER_ID\"
+if [ ! -d \"$XDG_RUNTIME_DIR\" ]; then
+    export XDG_RUNTIME_DIR=\"/tmp/run-$USER_ID\"
+    mkdir -p \"$XDG_RUNTIME_DIR\"
+    chmod 700 \"$XDG_RUNTIME_DIR\"
+fi
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=river
+export LIBGL_ALWAYS_SOFTWARE=0
+
+exec dbus-run-session river\n"
+        "#!/usr/bin/env sh
 unset DISPLAY
 USER_ID=$(id -u)
 export XDG_RUNTIME_DIR=\"/run/user/$USER_ID\"
@@ -158,11 +180,29 @@ export WLR_NO_HARDWARE_CURSORS=1
 export WLR_RENDERER=vulkan
 export NVD_BACKEND=direct
 
-exec dbus-run-session river\n"))
+exec dbus-run-session river\n")))
 
 (define sysinfo-script
   (make-executable-script "sysinfo"
-    (format #f "#!/usr/bin/env sh
+    (if %is-x230?
+        (format #f "#!/usr/bin/env sh
+DATE=$(date \"+%H:%M | %a, %d %b\")
+if command -v wpctl >/dev/null 2>&1; then
+    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)\"%\"}')
+elif command -v pamixer >/dev/null 2>&1; then
+    VOL=\"$(pamixer --get-volume)%\"
+else
+    VOL=$(amixer get Master | grep -oQ \"\\[off\\]\" && echo \"Mute\" || amixer get Master | grep -oM 1 \"[0-9]*%\" | head -n1)
+fi
+LAYOUT=$(swaymsg -t get_inputs 2>/dev/null | jq -r '.[] | select(.type==\"keyboard\") | .xkb_active_layout_name' | head -n1)
+if [ -z \"$LAYOUT\" ]; then
+    LAYOUT=$(riverctl get-layout 2>/dev/null || echo \"us\")
+fi
+BAT=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo \"N/A\")
+RAM=$(free -m | awk '/Mem:/ {printf \"%d/%d MB (%.0f%%)\", $3, $2, $3/$2*100}')
+printf \"time:    %s\\nvolume: %s\\nlayout: %s\\nbat:    %s%%\\nram:     %s\" \"$DATE\" \"$VOL\" \"$LAYOUT\" \"$BAT\" \"$RAM\" | wmenu -f 'Iosevka Slab 12' -l 5 -p \"status:\" -N ~a -n ~a -S ~a -s ~a -m ~a\n"
+                (c 'bg) (c 'fg) (c 'surface1) (c 'bright-white) (c 'blue))
+        (format #f "#!/usr/bin/env sh
 DATE=$(date \"+%H:%M | %a, %d %b\")
 if command -v wpctl >/dev/null 2>&1; then
     VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)\"%\"}')
@@ -177,7 +217,7 @@ if [ -z \"$LAYOUT\" ]; then
 fi
 RAM=$(free -m | awk '/Mem:/ {printf \"%d/%d MB (%.0f%%)\", $3, $2, $3/$2*100}')
 printf \"time:    %s\\nvolume: %s\\nlayout: %s\\nram:     %s\" \"$DATE\" \"$VOL\" \"$LAYOUT\" \"$RAM\" | wmenu -f 'Iosevka Slab 12' -l 4 -p \"status:\" -N ~a -n ~a -S ~a -s ~a -m ~a\n"
-            (c 'bg) (c 'fg) (c 'surface1) (c 'bright-white) (c 'blue))))
+                (c 'bg) (c 'fg) (c 'surface1) (c 'bright-white) (c 'blue)))))
 
 (define sort-wmenu-script
   (make-executable-script "sort-and-wmenu"
@@ -200,15 +240,18 @@ wmenu-run -f 'Iosevka Slab 12' -N ~a -n ~a -S ~a -s ~a -m ~a\n"
 (define wayland-env-service
   (simple-service 'wayland-env-vars
                   home-environment-variables-service-type
-                  '(("XDG_SESSION_TYPE" . "wayland")
-                    ("XDG_CURRENT_DESKTOP" . "river")
-                    ("GTK_CSD" . "0")
-                    ("QT_WAYLAND_DISABLE_WINDOWDECORATION" . "1")
-                    ("GBM_BACKEND" . "nvidia-drm")
-                    ("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
-                    ("WLR_NO_HARDWARE_CURSORS" . "1")
-                    ("WLR_RENDERER" . "vulkan")
-                    ("NVD_BACKEND" . "direct"))))
+                  (append
+                   '(("XDG_SESSION_TYPE" . "wayland")
+                     ("XDG_CURRENT_DESKTOP" . "river")
+                     ("GTK_CSD" . "0")
+                     ("QT_WAYLAND_DISABLE_WINDOWDECORATION" . "1"))
+                   (if %is-x230?
+                       '()
+                       '(("GBM_BACKEND" . "nvidia-drm")
+                         ("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
+                         ("WLR_NO_HARDWARE_CURSORS" . "1")
+                         ("WLR_RENDERER" . "vulkan")
+                         ("NVD_BACKEND" . "direct"))))))
 
-(define-public river-home-services
+(define river-home-services
   (list river-files-service wayland-env-service))

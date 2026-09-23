@@ -1,8 +1,8 @@
-(define-module (helix)
+(define-module (home helix)
   #:use-module (gnu home services)
   #:use-module (gnu services)
   #:use-module (guix gexp)
-  #:use-module (colors)
+  #:use-module (home colors)
   #:use-module (ice-9 format)
   #:export (helix-home-service))
 

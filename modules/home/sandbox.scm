@@ -1,4 +1,4 @@
-(define-module (sandbox)
+(define-module (home sandbox)
   #:use-module (gnu home services)
   #:use-module (guix gexp)
   #:export (sandbox-home-service))

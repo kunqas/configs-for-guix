@@ -1,4 +1,4 @@
-(define-module (fish)
+(define-module (home fish)
   #:use-module (gnu home services)
   #:use-module (gnu home services shells)
   #:use-module (guix gexp)

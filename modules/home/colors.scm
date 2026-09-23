@@ -1,4 +1,4 @@
-(define-module (colors)
+(define-module (home colors)
   #:export (c c-raw))
 
 (define colors-assoc
