@@ -5,12 +5,13 @@
 * Overview
 
 - *OS*: GNU Guix System
+- *Hosts*: Desktop (`guix-system`), ThinkPad X230 (`thinkpad-x230`)
 - *Compositor*: River
 - *Shell*: Fish
 - *Terminal*: Foot
-- *Launcher/Info-Viewer*: wmenu
+- *Launcher*: wmenu
 - *Editors*: Emacs, Helix
-- *Browser*: LibreWolf
+- *Browser*: LibreWolf, Tor Browser
 - *Security*: Bubblewrap (GUI Application Sandboxing)
 
 * Directory Structure
@@ -21,20 +22,26 @@
 ├── system-configuration.scm
 ├── home-configuration.scm
 └── modules/
-    ├── colors.scm
-    ├── emacs.scm
-    ├── fish.scm
-    ├── foot.scm
-    ├── helix.scm
-    ├── librewolf.scm
-    ├── river.scm
-    └── sandbox.scm
+    ├── home/
+    │   ├── colors.scm
+    │   ├── emacs.scm
+    │   ├── fish.scm
+    │   ├── foot.scm
+    │   ├── helix.scm
+    │   ├── librewolf.scm
+    │   ├── river.scm
+    │   └── sandbox.scm
+    └── system/
+        ├── common.scm
+        ├── desktop.scm
+        └── x230.scm
 #+END_EXAMPLE
 
 * Installation
 
 ** 1. Disk Partitioning & Formatting
 
+*** Desktop (EFI + Ext4)
 #+BEGIN_SRC sh
 mkfs.vfat -F32 -n "EFI" /dev/sdX1
 mkswap -L "guix-swap" /dev/sdX2
@@ -46,14 +53,25 @@ mkdir -p /mnt/boot/efi
 mount -L EFI /mnt/boot/efi
 #+END_SRC
 
+*** ThinkPad X230 (Libreboot + F2FS)
+#+BEGIN_SRC sh
+mkswap /dev/sda1
+mkfs.f2fs -l "guix-root" -f /dev/sda2
+
+swapon /dev/sda1
+mount -L guix-root /mnt
+#+END_SRC
+
 ** 2. System Deployment
 
 #+BEGIN_SRC sh
+hostname guix-system # or thinkpad-x230
+
 mkdir -p /mnt/etc
 git clone https://codeberg.org/kunqa/guix-dotf.git /mnt/etc/guix
 
 guix pull -C /mnt/etc/guix/channels.scm
-guix system init /mnt/etc/guix/system-configuration.scm /mnt
+guix system init -L /mnt/etc/guix/modules /mnt/etc/guix/system-configuration.scm /mnt
 
 reboot
 #+END_SRC
