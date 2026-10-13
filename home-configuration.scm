@@ -61,7 +61,8 @@
       "eza"
       "pulsemixer"
       "translate-shell"
-      "torbrowser")
+      "torbrowser"
+      "keepassxc")
     (if %is-x230?
         '("brightnessctl")
         '()))))
