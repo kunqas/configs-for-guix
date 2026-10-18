@@ -182,7 +182,7 @@ exec dbus-run-session river\n")))
     "#!/usr/bin/env sh
 mkdir -p \"$HOME/screenshots\"
 FILE=\"$HOME/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png\"
-grim -g \"$(slurp)\" \"$FILE\" && wl-copy < \"$FILE\"
+grimblast --freeze copysave area \"$FILE\"
 "))
 
 (define sysinfo-script

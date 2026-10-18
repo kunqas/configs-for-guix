@@ -51,6 +51,10 @@
     body { background-color: ~a !important; }
     .search-wrapper .logo-and-wordmark { display: none !important; }
 }
+
+* {
+    border-radius: 0 !important;
+}
 " (c-raw 'bg)))
 
 (define user-chrome-css
@@ -144,7 +148,7 @@ window, #main-window, #toolbar-menubar, #TabsToolbar, #PersonalToolbar,
     height: 2px !important;
 }
 #nav-bar {
-    border:      none !important;
+    border:     none !important;
     box-shadow: none !important;
     background: transparent !important;
 }

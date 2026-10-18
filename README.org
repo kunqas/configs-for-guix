@@ -3,8 +3,6 @@
 
 My personal configuration is reproducible for the [[https://guix.gnu.org/][GNU Guix System]]. Uses [[https://wayland.freedesktop.org/][Wayland]] with [[https://codeberg.org/river/river][River]] compositor, gui applications sandboxing via [[https://github.com/containers/bubblewrap][Bubblewrap]]. All applications take colors from the [[file:modules/home/colors.scm][colors.scm]] module, which gives a monolithic look for the entire system. 
 
-[[file:assets/s1.png]]
-
 * Installation Guide
 
 ** 1. Storage Layout & Filesystems

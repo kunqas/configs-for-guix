@@ -10,8 +10,8 @@
                   "guix home reconfigure -L ~/.config/guix/modules ~/.config/guix/home-configuration.scm"
                   "doas guix system reconfigure ~/.config/guix/system-configuration.scm"))
         (subs (case mode
-                ((default) "--substitute-urls='https://mirror.yandex.ru/guix/ https://bordeaux.guix.gnu.org' --no-grafts")
-                ((nonguix) "--substitute-urls='https://mirror.yandex.ru/guix/ https://bordeaux.guix.gnu.org https://substitutes.nonguix.org' --no-grafts")
+                ((default) "--substitute-urls='https://mirror.yandex.ru/guix/ https://bordeaux.guix.gnu.org https://ci.guix.gnu.org' --no-grafts")
+                ((nonguix) "--substitute-urls='https://mirror.yandex.ru/guix/ https://bordeaux.guix.gnu.org https://ci.guix.gnu.org https://substitutes.nonguix.org' --no-grafts")
                 ((local)   "--no-substitutes"))))
     (format #f "~a ~a" base subs)))
 
