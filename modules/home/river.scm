@@ -70,7 +70,7 @@
      (Comma . "focus-output previous")
      (I . "spawn $HOME/.local/bin/sysinfo"))
     ("Mod1+Shift"
-     (S . "spawn \"sh -c 'mkdir -p $HOME/screenshots && grim -o DP-1 $HOME/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png'\""))
+     (S . "spawn screenshot"))
     ("$mod+Shift"
      (E . "exit")
      (H . "swap left")
@@ -101,12 +101,10 @@
         "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river 2>/dev/null"
         "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river GBM_BACKEND __GLX_VENDOR_LIBRARY_NAME 2>/dev/null")
     
-    "# Displays & Wallpapers"
     (if %is-x230?
         "wbg $HOME/wallpaper/activ/*.* &"
         "wlr-randr --output DP-1 --mode 1920x1080@164.998001Hz --pos 0,0 --output HDMI-A-1 --mode 1920x1080@99.650002Hz --pos 1920,0 &\nwbg $HOME/wallpaper/activ/*.* &")
 
-    "# Autostart background processes"
     "pipewire &"
     "wireplumber &"
     "pipewire-pulse &"
@@ -117,7 +115,6 @@
     "sleep 1"
     "xdg-desktop-portal &"
 
-    "# Settings"
     "riverctl focus-follows-cursor normal"
     "riverctl set-cursor-warp on-output-change"
     "riverctl set-repeat 50 300"
@@ -126,12 +123,10 @@
     (format #f "riverctl border-color-unfocused 0x~aff" (hex-raw 'surface1))
     "riverctl rule-add -app-id '*' ssd"
 
-    "# Keybindings"
     (compile-maps "map" (list keybindings))
     (compile-maps "map-pointer" (list pointerbindings))
     (compile-tags)
 
-    "# Layouts"
     "riverctl keyboard-layout -options \"grp:win_space_toggle\" us,ru"
     (if %is-x230? "" "riverctl focus-output DP-1")
     "riverctl default-layout rivertile"
@@ -182,6 +177,14 @@ export NVD_BACKEND=direct
 
 exec dbus-run-session river\n")))
 
+(define screenshot-script
+  (make-executable-script "screenshot"
+    "#!/usr/bin/env sh
+mkdir -p \"$HOME/screenshots\"
+FILE=\"$HOME/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png\"
+grim -g \"$(slurp)\" \"$FILE\" && wl-copy < \"$FILE\"
+"))
+
 (define sysinfo-script
   (make-executable-script "sysinfo"
     (if %is-x230?
@@ -231,27 +234,28 @@ wmenu-run -f 'Iosevka Slab 12' -N ~a -n ~a -S ~a -s ~a -m ~a\n"
 
 (define river-files-service
   (simple-service 'river-files
-                  home-files-service-type
-                  `((".config/river/init" ,(make-executable-script "init" (generate-river-init)))
-                    (".local/bin/start-river.sh" ,start-river-script)
-                    (".local/bin/sysinfo" ,sysinfo-script)
-                    (".local/bin/sort-and-wmenu" ,sort-wmenu-script))))
+                home-files-service-type
+                `((".config/river/init" ,(make-executable-script "init" (generate-river-init)))
+                  (".local/bin/start-river.sh" ,start-river-script)
+                  (".local/bin/screenshot" ,screenshot-script)
+                  (".local/bin/sysinfo" ,sysinfo-script)
+                  (".local/bin/sort-and-wmenu" ,sort-wmenu-script))))
 
 (define wayland-env-service
   (simple-service 'wayland-env-vars
-                  home-environment-variables-service-type
-                  (append
-                   '(("XDG_SESSION_TYPE" . "wayland")
-                     ("XDG_CURRENT_DESKTOP" . "river")
-                     ("GTK_CSD" . "0")
-                     ("QT_WAYLAND_DISABLE_WINDOWDECORATION" . "1"))
-                   (if %is-x230?
-                       '()
-                       '(("GBM_BACKEND" . "nvidia-drm")
-                         ("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
-                         ("WLR_NO_HARDWARE_CURSORS" . "1")
-                         ("WLR_RENDERER" . "vulkan")
-                         ("NVD_BACKEND" . "direct"))))))
+                home-environment-variables-service-type
+                (append
+                 '(("XDG_SESSION_TYPE" . "wayland")
+                   ("XDG_CURRENT_DESKTOP" . "river")
+                   ("GTK_CSD" . "0")
+                   ("QT_WAYLAND_DISABLE_WINDOWDECORATION" . "1"))
+                 (if %is-x230?
+                     '()
+                     '(("GBM_BACKEND" . "nvidia-drm")
+                       ("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
+                       ("WLR_NO_HARDWARE_CURSORS" . "1")
+                       ("WLR_RENDERER" . "vulkan")
+                       ("NVD_BACKEND" . "direct"))))))
 
 (define river-home-services
   (list river-files-service wayland-env-service))

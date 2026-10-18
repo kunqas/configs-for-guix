@@ -287,13 +287,15 @@
       (global-corfu-mode 1))))
 
 (define (generate-emacs-init)
-  (string-join
-   (map (lambda (sexp) (format #f "~s" sexp))
-        (append emacs-base-config
-                emacs-functions-config
-                (emacs-colors-config)
-                emacs-packages-config))
-   "\n\n"))
+  (string-append
+   ";; -*- lexical-binding: t; -*-\n\n"
+   (string-join
+    (map (lambda (sexp) (format #f "~s" sexp))
+         (append emacs-base-config
+                 emacs-functions-config
+                 (emacs-colors-config)
+                 emacs-packages-config))
+    "\n\n")))
 
 (define emacs-files-service
   (simple-service 'vanilla-emacs-files

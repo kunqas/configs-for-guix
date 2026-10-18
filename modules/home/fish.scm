@@ -27,6 +27,8 @@
 (define fish-extra-config
 "status is-interactive; and set -g fish_greeting \"\"
 
+set -gx GPG_TTY (tty)
+
 function fish_prompt
     echo -n (prompt_pwd) \"> \"
 end

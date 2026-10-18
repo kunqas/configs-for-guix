@@ -1,47 +1,15 @@
 #+TITLE: Declarative Setup for GNU Guix System
+#+AUTHOR: kunqa
 
-#+HTML: <p align="center"><img src="assets/img/s1.png" width="48%"> <img src="assets/img/s2.png" width="48%"></p>
+My personal configuration is reproducible for the [[https://guix.gnu.org/][GNU Guix System]]. Uses [[https://wayland.freedesktop.org/][Wayland]] with [[https://codeberg.org/river/river][River]] compositor, gui applications sandboxing via [[https://github.com/containers/bubblewrap][Bubblewrap]]. All applications take colors from the [[file:modules/home/colors.scm][colors.scm]] module, which gives a monolithic look for the entire system. 
 
-* Overview
+[[file:assets/s1.png]]
 
-- *OS*: GNU Guix System
-- *Hosts*: Desktop - guix-system, ThinkPad X230 - thinkpad-x230
-- *Compositor*: River
-- *Shell*: Fish
-- *Terminal*: Foot
-- *Launcher*: wmenu
-- *Editors*: Emacs, Helix
-- *Browser*: LibreWolf, Tor Browser
-- *Security*: Bubblewrap (GUI Application Sandboxing)
+* Installation Guide
 
-* Directory Structure
+** 1. Storage Layout & Filesystems
 
-#+BEGIN_EXAMPLE
-.
-├── channels.scm
-├── system-configuration.scm
-├── home-configuration.scm
-└── modules/
-    ├── home/
-    │   ├── colors.scm
-    │   ├── emacs.scm
-    │   ├── fish.scm
-    │   ├── foot.scm
-    │   ├── helix.scm
-    │   ├── librewolf.scm
-    │   ├── river.scm
-    │   └── sandbox.scm
-    └── system/
-        ├── common.scm
-        ├── desktop.scm
-        └── x230.scm
-#+END_EXAMPLE
-
-* Installation
-
-** 1. Disk Partitioning & Formatting
-
-*** Desktop (EFI + Ext4)
+*** Desktop (UEFI + Ext4)
 #+BEGIN_SRC sh
 mkfs.vfat -F32 -n "EFI" /dev/sdX1
 mkswap -L "guix-swap" /dev/sdX2
@@ -65,10 +33,11 @@ mount -L guix-root /mnt
 ** 2. System Deployment
 
 #+BEGIN_SRC sh
-hostname guix-system # or thinkpad-x230
+# Set hostname (guix-system or thinkpad-x230)
+hostname guix-system
 
 mkdir -p /mnt/etc
-git clone https://codeberg.org/kunqa/guix-dotf.git /mnt/etc/guix
+git clone https://codeberg.org/kunqa/configs-for-guix.git /mnt/etc/guix
 
 guix pull -C /mnt/etc/guix/channels.scm
 guix system init -L /mnt/etc/guix/modules /mnt/etc/guix/system-configuration.scm /mnt
@@ -76,11 +45,11 @@ guix system init -L /mnt/etc/guix/modules /mnt/etc/guix/system-configuration.scm
 reboot
 #+END_SRC
 
-** 3. Post-Install (Guix Home)
+** 3. User Environment (Guix Home)
 
 #+BEGIN_SRC sh
 mkdir -p ~/.config
-git clone https://codeberg.org/kunqa/guix-dotf.git ~/.config/guix
+git clone https://codeberg.org/kunqa/configs-for-guix.git ~/.config/guix
 
 guix home reconfigure -L ~/.config/guix/modules ~/.config/guix/home-configuration.scm
 #+END_SRC
@@ -88,4 +57,3 @@ guix home reconfigure -L ~/.config/guix/modules ~/.config/guix/home-configuratio
 * License
 
 Distributed under the terms of the [[https://www.gnu.org/licenses/gpl-3.0.html][GNU General Public License v3.0]].
-See =LICENSE= for full text.
