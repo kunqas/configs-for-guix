@@ -82,12 +82,9 @@
       (interactive)
       (clipboard-yank))
 
-    (defun my-cargo-run ()
-      (interactive)
-      (compile "cargo run"))
-
     (global-set-key (kbd "C-S-c") 'my-copy-clipboard)
     (global-set-key (kbd "C-S-v") 'my-paste-clipboard)
+    (global-set-key (kbd "C-x g") 'magit-status)
 
     (setq-default mode-line-format
                   '(" "
@@ -129,7 +126,7 @@
   '((recentf-mode 1)
 
     (setq display-buffer-alist
-          '(("*compilation*"
+          '((*compilation*
              (display-buffer-reuse-window display-buffer-at-bottom)
              (window-height . 10)
              (preserve-size . (nil . t)))))
@@ -203,7 +200,8 @@
        '("w" . save-buffer)
        '("q" . kill-current-buffer)
        '("t" . open-terminal-side)
-       '("r" . my-cargo-run)
+       '("g" . magit-status)
+       '("c" . eglot-code-actions)
        '("0" . delete-window)
        '("1" . delete-other-windows)
        '("m" . swap-windows)
@@ -276,9 +274,20 @@
 
     (require 'rust-mode)
     (add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-mode))
+    (add-hook 'rust-mode-hook 'eglot-ensure)
+
+    (require 'd-mode)
+    (add-to-list 'auto-mode-alist '("\\.d\\'" . d-mode))
+    (add-hook 'd-mode-hook 'eglot-ensure)
+
+    (require 'go-mode)
+    (add-to-list 'auto-mode-alist '("\\.go\\'" . go-mode))
+    (add-hook 'go-mode-hook 'eglot-ensure)
 
     (with-eval-after-load 'geiser-guile
       (setq geiser-active-implementations '(guile)))
+
+    (require 'org)
 
     (when (fboundp 'vertico-mode)
       (vertico-mode 1))
