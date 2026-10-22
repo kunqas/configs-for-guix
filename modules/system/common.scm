@@ -50,7 +50,7 @@
              (service ntp-service-type)
              (service seatd-service-type)
              (simple-service 'doas-config etc-service-type
-                             (list `("doas.conf" ,(plain-file "doas.conf" "permit nopass keepenv kunqa\n"))))
+                             (list `("doas.conf" ,(plain-file "doas.conf" "permit keepenv kunqa\n"))))
              (modify-services %base-services
                (mingetty-service-type config =>
                                       (if (string=? (mingetty-configuration-tty config) "tty1")

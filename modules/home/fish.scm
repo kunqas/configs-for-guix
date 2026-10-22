@@ -16,13 +16,14 @@
     (format #f "~a ~a" base subs)))
 
 (define fish-aliases
-  `(("ls" . "eza --long --icons --git")
-    ("ghr"  . ,(make-guix-cmd 'home 'default))
-    ("ghrn" . ,(make-guix-cmd 'home 'nonguix))
-    ("ghrd" . ,(make-guix-cmd 'home 'local))
-    ("gsr"  . ,(make-guix-cmd 'system 'default))
-    ("gsrn" . ,(make-guix-cmd 'system 'nonguix))
-    ("gsrd" . ,(make-guix-cmd 'system 'local))))
+  `(("ls"    . "eza --long --icons --git")
+    ("sleep" . "echo mem | doas tee /sys/power/state > /dev/null")
+    ("ghr"   . ,(make-guix-cmd 'home 'default))
+    ("ghrn"  . ,(make-guix-cmd 'home 'nonguix))
+    ("ghrd"  . ,(make-guix-cmd 'home 'local))
+    ("gsr"   . ,(make-guix-cmd 'system 'default))
+    ("gsrn"  . ,(make-guix-cmd 'system 'nonguix))
+    ("gsrd"  . ,(make-guix-cmd 'system 'local))))
 
 (define fish-extra-config
 "status is-interactive; and set -g fish_greeting \"\"
