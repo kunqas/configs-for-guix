@@ -5,6 +5,7 @@
   #:use-module (ice-9 format)
   #:use-module (srfi srfi-1)
   #:use-module (home colors)
+  #:use-module (home scripts)
   #:export (river-home-services))
 
 (define %is-x230?
@@ -138,99 +139,6 @@
     #~(begin
         (call-with-output-file #$output (lambda (p) (display #$content p)))
         (chmod #$output #o755))))
-
-(define start-river-script
-  (make-executable-script "start-river.sh"
-    (if %is-x230?
-        "#!/usr/bin/env sh
-unset DISPLAY
-USER_ID=$(id -u)
-export XDG_RUNTIME_DIR=\"/run/user/$USER_ID\"
-if [ ! -d \"$XDG_RUNTIME_DIR\" ]; then
-    export XDG_RUNTIME_DIR=\"/tmp/run-$USER_ID\"
-    mkdir -p \"$XDG_RUNTIME_DIR\"
-    chmod 700 \"$XDG_RUNTIME_DIR\"
-fi
-
-export XDG_SESSION_TYPE=wayland
-export XDG_CURRENT_DESKTOP=river
-export LIBGL_ALWAYS_SOFTWARE=0
-
-exec dbus-run-session river\n"
-        "#!/usr/bin/env sh
-unset DISPLAY
-USER_ID=$(id -u)
-export XDG_RUNTIME_DIR=\"/run/user/$USER_ID\"
-if [ ! -d \"$XDG_RUNTIME_DIR\" ]; then
-    export XDG_RUNTIME_DIR=\"/tmp/run-$USER_ID\"
-    mkdir -p \"$XDG_RUNTIME_DIR\"
-    chmod 700 \"$XDG_RUNTIME_DIR\"
-fi
-
-export XDG_SESSION_TYPE=wayland
-export XDG_CURRENT_DESKTOP=river
-export GBM_BACKEND=nvidia-drm
-export __GLX_VENDOR_LIBRARY_NAME=nvidia
-export WLR_NO_HARDWARE_CURSORS=1
-export WLR_RENDERER=vulkan
-export NVD_BACKEND=direct
-
-exec dbus-run-session river\n")))
-
-(define screenshot-script
-  (make-executable-script "screenshot"
-    "#!/usr/bin/env sh
-mkdir -p \"$HOME/screenshots\"
-FILE=\"$HOME/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png\"
-grimblast --freeze copysave area \"$FILE\"
-"))
-
-(define sysinfo-script
-  (make-executable-script "sysinfo"
-    (if %is-x230?
-        (format #f "#!/usr/bin/env sh
-DATE=$(date \"+%H:%M | %a, %d %b\")
-if command -v wpctl >/dev/null 2>&1; then
-    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)\"%\"}')
-elif command -v pamixer >/dev/null 2>&1; then
-    VOL=\"$(pamixer --get-volume)%\"
-else
-    VOL=$(amixer get Master | grep -oQ \"\\[off\\]\" && echo \"Mute\" || amixer get Master | grep -oM 1 \"[0-9]*%\" | head -n1)
-fi
-LAYOUT=$(swaymsg -t get_inputs 2>/dev/null | jq -r '.[] | select(.type==\"keyboard\") | .xkb_active_layout_name' | head -n1)
-if [ -z \"$LAYOUT\" ]; then
-    LAYOUT=$(riverctl get-layout 2>/dev/null || echo \"us\")
-fi
-BAT=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo \"N/A\")
-RAM=$(free -m | awk '/Mem:/ {printf \"%d/%d MB (%.0f%%)\", $3, $2, $3/$2*100}')
-printf \"time:    %s\\nvolume: %s\\nlayout: %s\\nbat:    %s%%\\nram:     %s\" \"$DATE\" \"$VOL\" \"$LAYOUT\" \"$BAT\" \"$RAM\" | wmenu -f 'Iosevka Slab 12' -l 5 -p \"status:\" -N ~a -n ~a -S ~a -s ~a -m ~a\n"
-                (c 'bg) (c 'fg) (c 'surface1) (c 'bright-white) (c 'blue))
-        (format #f "#!/usr/bin/env sh
-DATE=$(date \"+%H:%M | %a, %d %b\")
-if command -v wpctl >/dev/null 2>&1; then
-    VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)\"%\"}')
-elif command -v pamixer >/dev/null 2>&1; then
-    VOL=\"$(pamixer --get-volume)%\"
-else
-    VOL=$(amixer get Master | grep -oQ \"\\[off\\]\" && echo \"Mute\" || amixer get Master | grep -oM 1 \"[0-9]*%\" | head -n1)
-fi
-LAYOUT=$(swaymsg -t get_inputs 2>/dev/null | jq -r '.[] | select(.type==\"keyboard\") | .xkb_active_layout_name' | head -n1)
-if [ -z \"$LAYOUT\" ]; then
-    LAYOUT=$(riverctl get-layout 2>/dev/null || echo \"us\")
-fi
-RAM=$(free -m | awk '/Mem:/ {printf \"%d/%d MB (%.0f%%)\", $3, $2, $3/$2*100}')
-printf \"time:    %s\\nvolume: %s\\nlayout: %s\\nram:     %s\" \"$DATE\" \"$VOL\" \"$LAYOUT\" \"$RAM\" | wmenu -f 'Iosevka Slab 12' -l 4 -p \"status:\" -N ~a -n ~a -S ~a -s ~a -m ~a\n"
-                (c 'bg) (c 'fg) (c 'surface1) (c 'bright-white) (c 'blue)))))
-
-(define sort-wmenu-script
-  (make-executable-script "sort-and-wmenu"
-    (format #f "#!/usr/bin/env sh
-mkdir -p $HOME/wallpaper $HOME/archive $HOME/photo $HOME/screenshots
-mv $HOME/Downloads/wallhaven*.* $HOME/wallpaper/ 2>/dev/null
-mv $HOME/Downloads/*.zip $HOME/Downloads/*.tar* $HOME/archive/ 2>/dev/null
-mv $HOME/Downloads/*.png $HOME/Downloads/*.jpg $HOME/photo/ 2>/dev/null
-wmenu-run -f 'Iosevka Slab 12' -N ~a -n ~a -S ~a -s ~a -m ~a\n"
-            (c 'bg) (c 'fg) (c 'surface1) (c 'bright-white) (c 'blue))))
 
 (define river-files-service
   (simple-service 'river-files

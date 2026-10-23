@@ -1,4 +1,8 @@
 (cons* (channel
+        (name 'grt)
+        (url "https://codeberg.org/kunqa/grt.git")
+        (branch "main")) 
+       (channel
         (name 'nonguix)
         (url "https://gitlab.com/nonguix/nonguix")
         (introduction

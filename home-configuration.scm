@@ -4,6 +4,7 @@
              (gnu home services)
              (home fish)
              (home river)
+             (home scripts)
              (home foot)
              (home librewolf)
              (home emacs)
@@ -71,7 +72,8 @@
       "pulsemixer"
       "translate-shell"
       "torbrowser"
-      "keepassxc")
+      "keepassxc"
+      "grt")
     (if %is-x230?
         '("brightnessctl")
         '()))))

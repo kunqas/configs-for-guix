@@ -29,6 +29,8 @@
 "status is-interactive; and set -g fish_greeting \"\"
 
 set -gx GPG_TTY (tty)
+set -gx PATH $HOME/.config/guix/current/bin $PATH
+set -gx INFOPATH $HOME/.config/guix/current/share/info $INFOPATH
 
 function fish_prompt
     echo -n (prompt_pwd) \"> \"
