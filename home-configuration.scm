@@ -61,6 +61,7 @@
       "emacs-d-mode"
       "emacs-go-mode"
       "emacs-rust-mode"
+      "emacs-diff-hl"
       "gopls"
       "gdc"
       "dub"

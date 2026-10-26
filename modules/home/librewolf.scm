@@ -86,7 +86,7 @@ browser[type=\"content-primary\"],
 #content-deck {
     background-color: var(--window-colour) !important;
 }
-#back-button, #forward-button, #stop-button, #reload-button, #star-button, 
+#forward-button, #stop-button, #reload-button, #star-button, 
 #urlbar-zoom-button, #reader-mode-button, 
 #tracking-protection-icon-container, #identity-permission-box,
 #pageActionButton, #page-action-buttons, .tab-secondary-label { 
@@ -104,6 +104,7 @@ browser[type=\"content-primary\"],
     --toolbarbutton-hover-background:           var(--uc-hover-colour)    !important;
     --toolbarbutton-active-background:          var(--uc-hover-colour)    !important;
     --toolbarbutton-border-radius:              var(--uc-border-radius)   !important;
+    --toolbarbutton-icon-fill:                  var(--uc-inverted-colour) !important;
     --lwt-toolbar-field-focus:                  var(--uc-theme-colour)    !important;
     --toolbar-field-focus-background-color:     var(--secondary-colour)   !important;
     --toolbar-field-color:                      var(--uc-inverted-colour) !important;
@@ -158,6 +159,25 @@ window, #main-window, #toolbar-menubar, #TabsToolbar, #PersonalToolbar,
 #urlbar[focused=\"true\"] > #urlbar-background {
     border: 1px solid var(--uc-identity-color-turquoise) !important;
 }
+/* Back button: left of the URL bar, square, same colours as the urlbar. */
+#back-button {
+    display: -moz-inline-box !important;
+    margin: 0 4px 0 0 !important;
+}
+#back-button > .toolbarbutton-icon {
+    background: var(--uc-theme-colour) !important;
+    border: 1px solid var(--secondary-colour) !important;
+    border-radius: var(--uc-border-radius) !important;
+    fill: var(--uc-inverted-colour) !important;
+    color: var(--uc-inverted-colour) !important;
+}
+#back-button:not([disabled]):hover > .toolbarbutton-icon {
+    background: var(--uc-hover-colour) !important;
+    border-color: var(--uc-identity-color-turquoise) !important;
+}
+#back-button[disabled] > .toolbarbutton-icon {
+    opacity: 0.4 !important;
+}
 #navigator-toolbox {
     position: relative !important;
 }
@@ -210,7 +230,7 @@ Version=2
 (define librewolf-home-service
   (simple-service 'librewolf-config-service
                   home-files-service-type
-                  `(("~/.librewolf/profiles.ini"
+                  `((".librewolf/profiles.ini"
                      ,(plain-file "profiles.ini" librewolf-profiles-ini))
                     (".librewolf/default/user.js"
                      ,(plain-file "user.js" user-js-content))
