@@ -9,7 +9,8 @@
              (home librewolf)
              (home emacs)
              (home helix)
-             (home sandbox))
+             (home sandbox)
+             (home gpg-git))
 
 (define %is-x230?
   (string=? (gethostname) "thinkpad-x230"))
@@ -83,7 +84,8 @@
       "keepassxc"
       "grt"
       "python"
-      "aria2")
+      "aria2"
+      "pinentry")
     (if %is-x230?
         '("brightnessctl")
         '()))))
@@ -96,4 +98,5 @@
          helix-home-service
          sandbox-home-service) 
    emacs-home-services
-   river-home-services)))
+   river-home-services
+   gpg-git-home-services)))
