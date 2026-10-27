@@ -25,6 +25,8 @@
       "librewolf"
       "fastfetch"
       "git"
+      "gcc-toolchain"
+      "pkg-config"
       "river-classic"
       "wlr-randr"
       "wmenu"
@@ -62,6 +64,11 @@
       "emacs-go-mode"
       "emacs-rust-mode"
       "emacs-diff-hl"
+      "emacs-eat"
+      "emacs-janet-mode"
+      "emacs-inf-janet"
+      "janet-spork" 
+      "janet"
       "gopls"
       "gdc"
       "dub"
@@ -74,7 +81,9 @@
       "translate-shell"
       "torbrowser"
       "keepassxc"
-      "grt")
+      "grt"
+      "python"
+      "aria2")
     (if %is-x230?
         '("brightnessctl")
         '()))))

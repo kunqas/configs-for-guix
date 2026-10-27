@@ -160,8 +160,8 @@
   (interactive)
   (split-window-right)
   (other-window 1)
-  (if (fboundp 'vterm)
-      (vterm)
+  (if (fboundp 'eat)
+      (eat)
     (run-fish-in-eshell)))
 
 ;; Dashboard
@@ -216,7 +216,9 @@
    '("0" . delete-window)
    '("1" . delete-other-windows)
    '("m" . swap-windows)
-   '("y" . my-copy-clipboard))
+   '("y" . my-copy-clipboard)
+   '("o a" . org-agenda)
+   '("o c" . org-capture))
 
   (meow-normal-define-key
    '("0" . meow-expand-0)
@@ -301,6 +303,10 @@
 (require 'go-mode)
 (add-to-list 'auto-mode-alist '("\\.go\\'" . go-mode))
 (add-hook 'go-mode-hook 'eglot-ensure)
+
+(require 'janet-mode)
+(add-to-list 'auto-mode-alist '("\\.janet\\'" . janet-mode))
+(add-hook 'janet-mode-hook 'eglot-ensure)
 
 (with-eval-after-load 'geiser-guile
   (setq geiser-active-implementations '(guile)))
