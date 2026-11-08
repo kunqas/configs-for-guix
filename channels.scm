@@ -1,6 +1,6 @@
 (cons* (channel
-        (name 'grt)
-        (url "https://codeberg.org/kunqa/grt.git")
+        (name 'mpupgg)
+        (url "https://codeberg.org/kunqa/mpupgg.git")
         (branch "main")) 
        (channel
         (name 'nonguix)
