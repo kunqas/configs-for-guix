@@ -2,6 +2,7 @@
   #:use-module (gnu)
   #:use-module (gnu services)
   #:use-module (gnu services base)
+  #:use-module (gnu services linux)
   #:use-module (gnu services networking)
   #:use-module (nongnu packages linux)
   #:use-module (nongnu packages nvidia)
@@ -18,7 +19,8 @@
     (initrd microcode-initrd)
     (firmware (list linux-firmware intel-microcode))
     (kernel-arguments 
-      (cons* "nvidia-drm.modeset=1" 
+      (cons* "modprobe.blacklist=nouveau"
+             "nvidia-drm.modeset=1" 
              "nvidia-drm.fbdev=1" 
              "intel_iommu=on" 
              %default-kernel-arguments))
@@ -44,9 +46,11 @@
     (services
       (append (list (service dhcpcd-service-type)
                     (service nvidia-service-type)
+                    (service kernel-module-loader-service-type
+                             '("nvidia"
+                               "nvidia_uvm"))
                     (simple-service 'nvidia-wayland-env session-environment-service-type
-                                    '(("GBM_BACKEND" . "nvidia-drm")
-                                      ("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
+                                    '(("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
                                       ("WLR_NO_HARDWARE_CURSORS" . "1")
                                       ("XDG_SESSION_TYPE" . "wayland")
                                       ("XDG_CURRENT_DESKTOP" . "river")))

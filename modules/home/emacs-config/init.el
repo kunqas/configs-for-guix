@@ -20,7 +20,9 @@
 (setq display-line-numbers-type 'relative)
 (global-display-line-numbers-mode 1)
 (dolist (hook '(dashboard-mode-hook eshell-mode-hook eat-mode-hook
-                org-agenda-mode-hook magit-mode-hook erc-mode-hook))
+                org-agenda-mode-hook magit-mode-hook erc-mode-hook
+                mu4e-main-mode-hook mu4e-headers-mode-hook
+                mu4e-view-mode-hook mu4e-compose-mode-hook))
   (add-hook hook (lambda () (display-line-numbers-mode -1))))
 
 (blink-cursor-mode 0)
@@ -41,12 +43,9 @@
          (window-height . 10)
          (preserve-size . (nil . t)))))
 
-;;;; Colors
-
 (load (expand-file-name "colors.el" user-emacs-directory) nil t)
 
 (defun my/c (name)
-  "Return the color called NAME from the generated palette."
   (or (alist-get name my/palette) "#000000"))
 
 (let ((fg (my/c 'fg))
@@ -66,7 +65,6 @@
     `(minibuffer-prompt ((t (:foreground ,(my/c 'blue)))))
     `(show-paren-match ((t (:background ,(my/c 'selection-bg)))))
     `(link ((t (:foreground ,(my/c 'blue) :underline t))))
-    ;; Syntax
     `(font-lock-comment-face ((t (:foreground ,dim :slant italic))))
     `(font-lock-keyword-face ((t (:foreground ,(my/c 'red) :weight bold))))
     `(font-lock-string-face ((t (:foreground ,(my/c 'green)))))
@@ -74,14 +72,12 @@
     `(font-lock-function-name-face ((t (:foreground ,(my/c 'blue)))))
     `(font-lock-type-face ((t (:foreground ,(my/c 'cyan)))))
     `(font-lock-constant-face ((t (:foreground ,(my/c 'magenta)))))
-    ;; Org
     `(org-level-1 ((t (:foreground ,(my/c 'blue) :weight bold))))
     `(org-level-2 ((t (:foreground ,(my/c 'magenta) :weight bold))))
     `(org-level-3 ((t (:foreground ,(my/c 'cyan) :weight bold))))
     `(org-level-4 ((t (:foreground ,(my/c 'green) :weight bold))))
     `(org-todo ((t (:foreground ,(my/c 'red) :weight bold))))
     `(org-done ((t (:foreground ,(my/c 'green) :weight bold))))
-    ;; Git:
     `(diff-hl-insert ((t (:foreground ,(my/c 'green) :background ,(my/c 'green)))))
     `(diff-hl-delete ((t (:foreground ,(my/c 'red) :background ,(my/c 'red)))))
     `(diff-hl-change ((t (:foreground ,(my/c 'yellow) :background ,(my/c 'yellow)))))
@@ -93,8 +89,6 @@
                 (:eval (when (bound-and-true-p meow-mode)
                          (meow-indicator)))
                 " %b %l:%c"))
-
-;; Helpers
 
 (defun my-wrap-with (open close)
   (if (use-region-p)
@@ -143,7 +137,6 @@
 (global-set-key (kbd "C-k") 'windmove-up)
 (global-set-key (kbd "C-l") 'windmove-right)
 
-;; Eshell helpers
 (defun eshell/clear ()
   (interactive)
   (let ((inhibit-read-only t))
@@ -164,7 +157,6 @@
       (eat)
     (run-fish-in-eshell)))
 
-;; Dashboard
 (require 'dashboard)
 (setq dashboard-startup-banner 'official
       dashboard-banner-logo-title "GNU Emacs"
@@ -178,7 +170,6 @@
 (add-hook 'dashboard-mode-hook (lambda () (display-line-numbers-mode -1)))
 (add-hook 'eshell-mode-hook (lambda () (display-line-numbers-mode -1)))
 
-;; Git Diff Highlight (diff-hl)
 (use-package diff-hl
   :if (locate-library "diff-hl")
   :init
@@ -187,7 +178,26 @@
   :hook ((magit-pre-refresh . diff-hl-magit-pre-refresh)
          (magit-post-refresh . diff-hl-magit-post-refresh)))
 
-;; Meow
+(add-to-list 'load-path "~/.guix-home/profile/share/emacs/site-lisp/mu4e")
+(autoload 'mu4e "mu4e" nil t)
+(autoload 'mu4e-compose-new "mu4e" nil t)
+(with-eval-after-load 'mu4e
+  (setq mu4e-maildir "~/Mail"
+        mu4e-get-mail-command "mbsync -a"
+        mu4e-update-interval 300
+        mu4e-change-filenames-when-moving t
+        mu4e-sent-folder "/disroot/Sent"
+        mu4e-drafts-folder "/disroot/Drafts"
+        mu4e-trash-folder "/disroot/Trash"
+        mu4e-refile-folder "/disroot/Archive"
+        user-mail-address "kunqa@disroot.org"
+        user-full-name "kunqa"
+        sendmail-program "msmtp"
+        send-mail-function 'sendmail-send-it
+        message-sendmail-f-is-evil t
+        message-sendmail-extra-arguments '("--read-envelope-from")
+        message-send-mail-function 'message-send-mail-with-sendmail))
+
 (require 'meow)
 (setq meow-cursor-type-insert 'box
       meow-cursor-type-normal 'box)
@@ -212,6 +222,7 @@
    '("q" . kill-current-buffer)
    '("t" . open-terminal-side)
    '("g" . magit-status)
+   '("e" . mu4e)
    '("c" . eglot-code-actions)
    '("0" . delete-window)
    '("1" . delete-other-windows)
@@ -283,6 +294,9 @@
 (meow-global-mode 1)
 
 (add-to-list 'meow-mode-state-list '(dashboard-mode . motion))
+(add-to-list 'meow-mode-state-list '(mu4e-main-mode . motion))
+(add-to-list 'meow-mode-state-list '(mu4e-headers-mode . motion))
+(add-to-list 'meow-mode-state-list '(mu4e-view-mode . motion))
 (with-eval-after-load 'dashboard
   (define-key dashboard-mode-map (kbd "r") #'dashboard-jump-to-recents)
   (define-key dashboard-mode-map (kbd "RET") #'widget-button-press))
@@ -307,6 +321,9 @@
 (require 'janet-mode)
 (add-to-list 'auto-mode-alist '("\\.janet\\'" . janet-mode))
 (add-hook 'janet-mode-hook 'eglot-ensure)
+
+(require 'haskell-mode)
+(add-to-list 'auto-mode-alist '("\\.hs\\'" . haskell-mode))
 
 (with-eval-after-load 'geiser-guile
   (setq geiser-active-implementations '(guile)))

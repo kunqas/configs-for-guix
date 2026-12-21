@@ -162,7 +162,7 @@
                      '(("GBM_BACKEND" . "nvidia-drm")
                        ("__GLX_VENDOR_LIBRARY_NAME" . "nvidia")
                        ("WLR_NO_HARDWARE_CURSORS" . "1")
-                       ("WLR_RENDERER" . "vulkan")
+                       ("WLR_RENDERER" . "gles2")
                        ("NVD_BACKEND" . "direct"))))))
 
 (define river-home-services

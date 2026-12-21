@@ -20,6 +20,7 @@
               "    --bind-try $XDG_RUNTIME_DIR/pulse/native $XDG_RUNTIME_DIR/pulse/native \\\n"
               "    " #$extra-binds " \\\n"
               "    --setenv WAYLAND_DISPLAY \"$WAYLAND_DISPLAY\" --setenv XDG_RUNTIME_DIR \"$XDG_RUNTIME_DIR\" \\\n"
+              "    --setenv LIBGL_ALWAYS_SOFTWARE 1 \\\n"
               "    -- $P/" #$bin " \"$@\""))))
 
 (define (make-tor-sandbox-runner name bin source-dir extra-binds)
@@ -39,6 +40,7 @@
               "    --bind $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY \\\n"
               "    " #$extra-binds " \\\n"
               "    --setenv WAYLAND_DISPLAY \"$WAYLAND_DISPLAY\" --setenv XDG_RUNTIME_DIR \"$XDG_RUNTIME_DIR\" \\\n"
+              "    --setenv LIBGL_ALWAYS_SOFTWARE 1 \\\n"
               "    -- $P/" #$bin " \"$@\""))))
 
 (define sandbox-home-service

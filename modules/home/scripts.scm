@@ -18,12 +18,12 @@
 
 (define start-river-script
   (make-executable-script "start-river.sh"
-    (if %is-x230?
-        "#!/usr/bin/env sh
+    (string-append
+     "#!/usr/bin/env sh
 unset DISPLAY
 USER_ID=$(id -u)
 export XDG_RUNTIME_DIR=\"/run/user/$USER_ID\"
-if [ ! -d \"$XDG_RUNTIME_DIR\" ]; then
+if [ ! -w \"$XDG_RUNTIME_DIR\" ]; then
     export XDG_RUNTIME_DIR=\"/tmp/run-$USER_ID\"
     mkdir -p \"$XDG_RUNTIME_DIR\"
     chmod 700 \"$XDG_RUNTIME_DIR\"
@@ -31,28 +31,23 @@ fi
 
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=river
-export LIBGL_ALWAYS_SOFTWARE=0
-
-exec dbus-run-session river\n"
-        "#!/usr/bin/env sh
-unset DISPLAY
-USER_ID=$(id -u)
-export XDG_RUNTIME_DIR=\"/run/user/$USER_ID\"
-if [ ! -d \"$XDG_RUNTIME_DIR\" ]; then
-    export XDG_RUNTIME_DIR=\"/tmp/run-$USER_ID\"
-    mkdir -p \"$XDG_RUNTIME_DIR\"
-    chmod 700 \"$XDG_RUNTIME_DIR\"
-fi
-
-export XDG_SESSION_TYPE=wayland
-export XDG_CURRENT_DESKTOP=river
-export GBM_BACKEND=nvidia-drm
+"
+     (if %is-x230?
+         "export LIBGL_ALWAYS_SOFTWARE=0\n"
+         "NVDA_JSON=$(ls -d /gnu/store/*-nvda-*/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json 2>/dev/null | tail -n1)
+NVDA_DIR=${NVDA_JSON%/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json}
+export LD_LIBRARY_PATH=\"$NVDA_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"
 export __GLX_VENDOR_LIBRARY_NAME=nvidia
+export __EGL_VENDOR_LIBRARY_FILENAMES=\"$NVDA_JSON\"
+export GBM_BACKENDS_PATH=\"$NVDA_DIR/lib/gbm\"
 export WLR_NO_HARDWARE_CURSORS=1
-export WLR_RENDERER=vulkan
-export NVD_BACKEND=direct
+export NVD_BACKEND=direct\n")
+     "
+pkill -x sing-box 2>/dev/null
+pkill -x rill 2>/dev/null
+\"$HOME/.local/bin/proxy-de\" >/dev/null 2>&1 &
 
-exec dbus-run-session river\n")))
+exec dbus-run-session river -c \"$HOME/.local/bin/rill\"\n")))
 
 (define screenshot-script
   (make-executable-script "screenshot"

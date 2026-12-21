@@ -1,13 +1,16 @@
 (define-module (system common)
   #:use-module (gnu)
   #:use-module (gnu packages admin)
+  #:use-module (gnu packages freedesktop)
   #:use-module (gnu packages shells)
   #:use-module (gnu services)
   #:use-module (gnu services admin)
   #:use-module (gnu services base)
+  #:use-module (gnu services dbus)
   #:use-module (gnu services desktop)
   #:use-module (gnu services networking)
   #:use-module (gnu services ssh)
+  #:use-module (gnu services virtualization)
   #:use-module (gnu system privilege)
   #:export (%common-operating-system))
 
@@ -37,7 +40,7 @@
                     (supplementary-groups '("wheel" "netdev" "audio" "video" "input" "seat")))
                   %base-user-accounts))
 
-    (packages (cons* opendoas fish %base-packages))
+    (packages (cons* opendoas fish udisks udiskie %base-packages))
 
     (privileged-programs
       (cons* (privileged-program
@@ -49,6 +52,11 @@
       (cons* (service openssh-service-type)
              (service ntp-service-type)
              (service seatd-service-type)
+             (service dbus-root-service-type)
+             (service udisks-service-type)
+             (service qemu-binfmt-service-type
+                      (qemu-binfmt-configuration
+                        (platforms (lookup-qemu-platforms "arm" "aarch64"))))
              (simple-service 'doas-config etc-service-type
                              (list `("doas.conf" ,(plain-file "doas.conf" "permit keepenv kunqa\n"))))
              (modify-services %base-services

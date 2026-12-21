@@ -38,6 +38,8 @@ end
 
 if status is-login
     if test (tty) = \"/dev/tty1\"
+        set -gx XKB_DEFAULT_LAYOUT us,ru
+        set -gx XKB_DEFAULT_OPTIONS grp:win_space_toggle
         exec ~/.local/bin/start-river.sh
     end
 end")
