@@ -10,6 +10,9 @@
 (define %is-x230?
   (string=? (gethostname) "thinkpad-x230"))
 
+(define %is-rock4d?
+  (string=? (gethostname) "rock4d"))
+
 (define (make-executable-script name content)
   (computed-file name
     #~(begin
@@ -29,19 +32,24 @@ if [ ! -w \"$XDG_RUNTIME_DIR\" ]; then
     chmod 700 \"$XDG_RUNTIME_DIR\"
 fi
 
+export PATH=\"$HOME/.local/bin:$HOME/.guix-home/profile/bin:$HOME/.config/guix/current/bin:$PATH\"
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=river
 "
-     (if %is-x230?
-         "export LIBGL_ALWAYS_SOFTWARE=0\n"
-         "NVDA_JSON=$(ls -d /gnu/store/*-nvda-*/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json 2>/dev/null | tail -n1)
+     (cond
+      (%is-x230?
+       "export LIBGL_ALWAYS_SOFTWARE=0\n")
+      (%is-rock4d?
+       "")
+      (else
+       "NVDA_JSON=$(ls -d /gnu/store/*-nvda-*/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json 2>/dev/null | tail -n1)
 NVDA_DIR=${NVDA_JSON%/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json}
 export LD_LIBRARY_PATH=\"$NVDA_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"
 export __GLX_VENDOR_LIBRARY_NAME=nvidia
 export __EGL_VENDOR_LIBRARY_FILENAMES=\"$NVDA_JSON\"
 export GBM_BACKENDS_PATH=\"$NVDA_DIR/lib/gbm\"
 export WLR_NO_HARDWARE_CURSORS=1
-export NVD_BACKEND=direct\n")
+export NVD_BACKEND=direct\n"))
      "
 pkill -x sing-box 2>/dev/null
 pkill -x rill 2>/dev/null

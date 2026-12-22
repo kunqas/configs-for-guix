@@ -31,15 +31,23 @@
 set -gx GPG_TTY (tty)
 set -gx PATH $HOME/.config/guix/current/bin $PATH
 set -gx INFOPATH $HOME/.config/guix/current/share/info $INFOPATH
+set -gx XKB_DEFAULT_LAYOUT us,ru
+set -gx XKB_DEFAULT_OPTIONS grp:win_space_toggle
 
 function fish_prompt
-    echo -n (prompt_pwd) \"> \"
+    echo -ns (set_color white) \"┌─[\" \\
+             (set_color yellow) (whoami) \\
+             (set_color white) \"@\" \\
+             (set_color green) (prompt_hostname) \\
+             (set_color white) \"]─(\" \\
+             (set_color blue) (prompt_pwd) \\
+             (set_color white) \")\" \\
+             \\n \"└─> \" \\
+             (set_color normal)
 end
 
 if status is-login
     if test (tty) = \"/dev/tty1\"
-        set -gx XKB_DEFAULT_LAYOUT us,ru
-        set -gx XKB_DEFAULT_OPTIONS grp:win_space_toggle
         exec ~/.local/bin/start-river.sh
     end
 end")

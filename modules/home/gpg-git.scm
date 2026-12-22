@@ -8,7 +8,7 @@
   (list
    (simple-service 'gpg-agent-conf
                    home-files-service-type
-                   `(("gnupg/gpg-agent.conf"
+                   `((".gnupg/gpg-agent.conf"
                       ,(plain-file "gpg-agent.conf"
                                    "pinentry-program /run/current-system/profile/bin/pinentry-curses
 default-cache-ttl 600
@@ -16,7 +16,7 @@ max-cache-ttl 7200\n"))))
 
    (simple-service 'git-gpg-integration
                    home-files-service-type
-                   `(("git/config"
+                   `((".config/git/config"
                       ,(plain-file "gitconfig" "
 [user]
     name = kunqa
