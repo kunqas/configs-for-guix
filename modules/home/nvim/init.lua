@@ -1,0 +1,8 @@
+_G._start_ns = vim.uv.hrtime()
+require('options')
+vim.cmd.colorscheme('dark-theme')
+require('dashboard')
+require('plugins')
+require('lualine_cfg')
+require('keymaps')
+require('lsp')

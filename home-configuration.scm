@@ -11,10 +11,10 @@
              (home foot)
              (home librewolf)
              (home emacs)
-             (home helix)
              (home sandbox)
              (home gpg-git)
-             (home nyxt))
+             (home nyxt)
+             (home neovim))
 
 (define %is-x230?
   (string=? (gethostname) "thinkpad-x230"))
@@ -46,6 +46,7 @@
      '(;; System
        "wlr-randr"
        "wmenu"
+       "wl-clipboard"
        "wbg"
        "grimblast"
        "pipewire"
@@ -95,6 +96,7 @@
        "pkg-config"
        "guile"
        "rust"
+       "rust:cargo"
        "rust-analyzer"
        "python"
 
@@ -111,10 +113,12 @@
 
        ;; Applications
        "emacs"
+       "neovim"
+       "telegram-desktop"
        "foot"
-       "helix"
        "librewolf"
        "gimp"
+       "openscad"
        "keepassxc"
        "isync"
        "mu"
@@ -131,8 +135,8 @@
    (list librewolf-home-service
          foot-home-service
          fish-home-service
-         helix-home-service
-         sandbox-home-service)
+         sandbox-home-service
+         neovim-home-service)
    emacs-home-services
    river-home-services
    gpg-git-home-services

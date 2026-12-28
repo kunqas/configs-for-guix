@@ -15,7 +15,7 @@
      (font . "Iosevka Slab:size=13")
      (letter-spacing . 0)
      (line-height . "20px")
-     (pad . "22x22")
+     (pad . "10x10")
      (initial-window-mode . "windowed")
      (resize-by-cells . "no")
      (shell . "/usr/bin/env fish"))
