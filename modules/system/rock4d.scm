@@ -1,13 +1,37 @@
 (define-module (system rock4d)
+  #:use-module (srfi srfi-1)
   #:use-module (gnu)
   #:use-module (gnu bootloader)
-  #:use-module (gnu bootloader grub)
+  #:use-module (gnu bootloader extlinux)
   #:use-module (gnu packages linux)
+  #:use-module (guix gexp)
+  #:use-module (guix build utils)
   #:use-module (gnu services)
   #:use-module (gnu services base)
   #:use-module (gnu services networking)
+  #:use-module (gnu services virtualization)
   #:use-module (system common)
   #:export (rock4d-os))
+
+(define (rock4d-extlinux-conf config . args)
+  (let ((base-conf (apply (bootloader-configuration-file-generator extlinux-bootloader)
+                          config args)))
+    (computed-file
+     "extlinux.conf"
+     (with-imported-modules '((guix build utils))
+       #~(begin
+           (use-modules (guix build utils))
+           (copy-file #$base-conf #$output)
+           (substitute* #$output
+             (("FDTDIR ([^[:space:]]+)/lib/dtbs" _ prefix)
+              (string-append "FDT " prefix "/lib/dtbs/rockchip/rk3576-rock-4d.dtb"))))))))
+
+(define extlinux-noop-bootloader
+  (bootloader
+    (inherit extlinux-bootloader)
+    (package #f)
+    (configuration-file-generator rock4d-extlinux-conf)
+    (installer #~(const #t))))
 
 (define-public rock4d-os
   (operating-system
@@ -17,14 +41,13 @@
     (kernel-arguments
      (list "console=ttyS0,1500000"
            "console=ttyFIQ0,1500000"
-           "console=tty0"))
+           "console=tty0"
+           "video=HDMI-A-1:1280x720@60D"))
     (initrd-modules (list "phy-rockchip-naneng-combphy"))
     (bootloader
      (bootloader-configuration
-       (bootloader grub-efi-removable-bootloader)
-       (targets '("/boot/efi"))
-       (keyboard-layout
-        (operating-system-keyboard-layout %common-operating-system))))
+       (bootloader extlinux-noop-bootloader)
+       (targets '("/boot/extlinux"))))
     (file-systems
      (cons*
       (file-system
@@ -45,6 +68,8 @@
           '("https://mirror.yandex.ru/guix/"
             "https://bordeaux.guix.gnu.org"
             "https://ci.guix.gnu.org")))))
-      (operating-system-user-services %common-operating-system)))))
+      (remove (lambda (s)
+                (eq? (service-kind s) qemu-binfmt-service-type))
+              (operating-system-user-services %common-operating-system))))))
 
 rock4d-os

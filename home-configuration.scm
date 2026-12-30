@@ -114,11 +114,9 @@
        ;; Applications
        "emacs"
        "neovim"
-       "telegram-desktop"
        "foot"
        "librewolf"
        "gimp"
-       "openscad"
        "keepassxc"
        "isync"
        "mu"
@@ -128,7 +126,11 @@
        "eza")
      (if %is-x230?
          '("brightnessctl")
-         '())))))
+         '())
+     (if %is-rock4d?
+         '()
+         '("telegram-desktop"
+           "openscad"))))))
 
  (services
   (append
@@ -141,3 +143,4 @@
    river-home-services
    gpg-git-home-services
    (list nyxt-home-service))))
+

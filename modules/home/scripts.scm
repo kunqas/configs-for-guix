@@ -1,5 +1,7 @@
 (define-module (home scripts)
   #:use-module (guix gexp)
+  #:use-module (gnu packages commencement)
+  #:use-module (gnu packages xdisorg)
   #:use-module (ice-9 format)
   #:use-module (home colors)
   #:export (start-river-script
@@ -19,10 +21,27 @@
         (call-with-output-file #$output (lambda (p) (display #$content p)))
         (chmod #$output #o755))))
 
+(define force-720p-lib
+  (computed-file "force-720p.so"
+    (with-imported-modules '((guix build utils))
+      #~(begin
+          (use-modules (guix build utils))
+          (setenv "C_INCLUDE_PATH"
+                  (string-append #$(file-append gcc-toolchain "/include") ":"
+                                 #$(file-append libdrm "/include/libdrm") ":"
+                                 #$(file-append libdrm "/include")))
+          (setenv "LIBRARY_PATH"
+                  #$(file-append gcc-toolchain "/lib"))
+          (setenv "PATH"
+                  #$(file-append gcc-toolchain "/bin"))
+          (invoke "gcc" "-shared" "-fPIC"
+                  #$(local-file "files/force-720p.c")
+                  "-o" #$output
+                  "-ldl")))))
+
 (define start-river-script
-  (make-executable-script "start-river.sh"
-    (string-append
-     "#!/usr/bin/env sh
+  (let ((header
+         "#!/usr/bin/env sh
 unset DISPLAY
 USER_ID=$(id -u)
 export XDG_RUNTIME_DIR=\"/run/user/$USER_ID\"
@@ -35,14 +54,16 @@ fi
 export PATH=\"$HOME/.local/bin:$HOME/.guix-home/profile/bin:$HOME/.config/guix/current/bin:$PATH\"
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=river
-"
-     (cond
-      (%is-x230?
-       "export LIBGL_ALWAYS_SOFTWARE=0\n")
-      (%is-rock4d?
-       "")
-      (else
-       "NVDA_JSON=$(ls -d /gnu/store/*-nvda-*/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json 2>/dev/null | tail -n1)
+")
+        (footer
+         "
+pkill -x sing-box 2>/dev/null
+pkill -x rill 2>/dev/null
+\"$HOME/.local/bin/proxy-de\" >/dev/null 2>&1 &
+
+exec dbus-run-session river -c \"$HOME/.local/bin/rill\"\n")
+        (nvidia-env
+         "NVDA_JSON=$(ls -d /gnu/store/*-nvda-*/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json 2>/dev/null | tail -n1)
 NVDA_DIR=${NVDA_JSON%/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json}
 export LD_LIBRARY_PATH=\"$NVDA_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"
 export __GLX_VENDOR_LIBRARY_NAME=nvidia
@@ -50,12 +71,20 @@ export __EGL_VENDOR_LIBRARY_FILENAMES=\"$NVDA_JSON\"
 export GBM_BACKENDS_PATH=\"$NVDA_DIR/lib/gbm\"
 export WLR_NO_HARDWARE_CURSORS=1
 export NVD_BACKEND=direct\n"))
-     "
-pkill -x sing-box 2>/dev/null
-pkill -x rill 2>/dev/null
-\"$HOME/.local/bin/proxy-de\" >/dev/null 2>&1 &
-
-exec dbus-run-session river -c \"$HOME/.local/bin/rill\"\n")))
+    (computed-file "start-river.sh"
+      #~(begin
+          (call-with-output-file #$output
+            (lambda (p)
+              (display #$header p)
+              #$(cond
+                 (%is-x230?
+                  #~(display "export LIBGL_ALWAYS_SOFTWARE=0\n" p))
+                 (%is-rock4d?
+                  #~(format p "export LD_PRELOAD=\"~a\"\n" #$force-720p-lib))
+                 (else
+                  #~(display #$nvidia-env p)))
+              (display #$footer p)))
+          (chmod #$output #o755)))))
 
 (define screenshot-script
   (make-executable-script "screenshot"
@@ -86,7 +115,7 @@ RAM=$(free -m | awk '/Mem:/ {printf \"%d/%d MB (%.0f%%)\", $3, $2, $3/$2*100}')
 printf \"time:    %s\\nvolume: %s\\nlayout: %s\\nbat:    %s%%\\nram:     %s\" \"$DATE\" \"$VOL\" \"$LAYOUT\" \"$BAT\" \"$RAM\" | wmenu -f 'Iosevka Slab 12' -l 5 -p \"status:\" -N ~a -n ~a -S ~a -s ~a -m ~a\n"
                 (c 'bg) (c 'fg) (c 'surface1) (c 'bright-white) (c 'blue))
         (format #f "#!/usr/bin/env sh
-DATE=$(date \"+%H:%M | %a, %d %b\")
+DATE=$(date \"+%H:%M | %d %b\")
 if command -v wpctl >/dev/null 2>&1; then
     VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)\"%\"}')
 elif command -v pamixer >/dev/null 2>&1; then
