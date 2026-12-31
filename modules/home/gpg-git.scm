@@ -1,6 +1,7 @@
 (define-module (home gpg-git)
   #:use-module (gnu)
   #:use-module (gnu home services)
+  #:use-module (gnu packages gnupg)
   #:use-module (guix gexp)
   #:export (gpg-git-home-services))
 
@@ -9,10 +10,11 @@
    (simple-service 'gpg-agent-conf
                    home-files-service-type
                    `((".gnupg/gpg-agent.conf"
-                      ,(plain-file "gpg-agent.conf"
-                                   "pinentry-program /run/current-system/profile/bin/pinentry-curses
-default-cache-ttl 600
-max-cache-ttl 7200\n"))))
+                      ,(mixed-text-file "gpg-agent.conf"
+                                        "pinentry-program "
+                                        (file-append pinentry-tty "/bin/pinentry-tty")
+                                        "\ndefault-cache-ttl 600\n"
+                                        "max-cache-ttl 7200\n"))))
 
    (simple-service 'git-gpg-integration
                    home-files-service-type
@@ -29,3 +31,4 @@ max-cache-ttl 7200\n"))))
 [url \"https://codeberg.org/\"]
     insteadOf = \"codeberg:\"
 "))))))
+
