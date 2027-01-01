@@ -63,13 +63,22 @@ pkill -x rill 2>/dev/null
 
 exec dbus-run-session river -c \"$HOME/.local/bin/rill\"\n")
         (nvidia-env
-         "NVDA_JSON=$(ls -d /gnu/store/*-nvda-*/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json 2>/dev/null | tail -n1)
-NVDA_DIR=${NVDA_JSON%/share/glvnd/egl_vendor.d/10_nvidia.x86_64.json}
-export LD_LIBRARY_PATH=\"$NVDA_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"
+         "unset VK_ADD_DRIVER_FILES
+unset VK_ICD_FILENAMES
+NVDA=\"\"
+for d in /gnu/store/*-nvda-*; do
+    if [ -e \"$d/lib/libEGL.so.1\" ]; then
+        NVDA=\"$d\"
+    fi
+done
+if [ -n \"$NVDA\" ]; then
+    export LD_LIBRARY_PATH=\"$NVDA/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"
+    export GBM_BACKENDS_PATH=\"$NVDA/lib/gbm\"
+fi
+export GBM_BACKEND=nvidia-drm
 export __GLX_VENDOR_LIBRARY_NAME=nvidia
-export __EGL_VENDOR_LIBRARY_FILENAMES=\"$NVDA_JSON\"
-export GBM_BACKENDS_PATH=\"$NVDA_DIR/lib/gbm\"
 export WLR_NO_HARDWARE_CURSORS=1
+export WLR_RENDERER=gles2
 export NVD_BACKEND=direct\n"))
     (computed-file "start-river.sh"
       #~(begin
